@@ -1,6 +1,19 @@
 import Image from "next/image";
 
-export default function Home() {
+async function getStudents() {
+  try {
+    const response = await fetch('http://localhost:3001/students');
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error('Error in clientside getStudents():', error);
+    return [];
+  }
+}
+
+export default async function Home() {
+  const students = await getStudents();
+  
   return (
     <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
       <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
@@ -12,6 +25,23 @@ export default function Home() {
           height={38}
           priority
         />
+        
+        {/* Students Display Section */}
+        <div className="w-full max-w-2xl">
+          <h2 className="text-2xl font-bold mb-4 text-center sm:text-left">Students Data</h2>
+          <div className="bg-gray-100 dark:bg-gray-800 rounded-lg p-4">
+            <textarea
+              className="w-full h-64 p-4 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 font-mono text-sm resize-none focus:outline-none focus:ring-2 focus:ring-blue-500"
+              value={JSON.stringify(students, null, 2)}
+              readOnly
+              placeholder="Students data will appear here..."
+            />
+          </div>
+          <p className="text-sm text-gray-600 dark:text-gray-400 mt-2 text-center sm:text-left">
+            {students.length > 0 ? `Found ${students.length} student(s)` : 'No students found'}
+          </p>
+        </div>
+
         <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
           <li className="mb-2 tracking-[-.01em]">
             Get started by editing{" "}
